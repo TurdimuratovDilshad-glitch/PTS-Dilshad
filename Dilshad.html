@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programmalıq támiynat sapası hám onı basqarıw - Kompleks qollanba</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts (Inter & Fira Code) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+
+        /* Glassmorphic Styles */
+        .glass-header {
+            background: rgba(9, 13, 22, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        /* Interactive Nav Highlight */
+        .active-nav {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(29, 78, 216, 0.05) 100%);
+            border-left: 4px solid #3b82f6 !important;
+            color: #3b82f6 !important;
+            padding-left: 12px !important;
+        }
+
+        /* Responsive Mobile Drawer */
+        @media (max-width: 1023px) {
+            .mobile-sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .mobile-sidebar.open {
+                transform: translateX(0);
+            }
+        }
+
+        /* Smooth Reveal Animation on Click/View */
+        .reveal-node {
+            opacity: 0;
+            transform: translateY(24px) scale(0.98);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-node.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        
+        /* Modern code block accent */
+        .code-accent {
+            font-family: 'Fira Code', monospace;
+        }
+    </style>
+</head>
+<body class="bg-[#060911] text-slate-300 min-h-screen selection:bg-blue-500/30 selection:text-blue-200 overflow-x-hidden">
+
+    <!-- OVERLAY FOR MOBILE SIDEBAR -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-40 hidden backdrop-blur-sm lg:hidden transition-opacity duration-300 opacity-0"></div>
+
+    <!-- HEADER BAR -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-header">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <!-- Mobile Menu Trigger -->
+                <button id="menu-toggle" class="p-2 -ml-2 text-slate-400 hover:text-white lg:hidden rounded-lg hover:bg-slate-900 transition-colors" aria-label="Menyuni ochish">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+                        <i class="fas fa-layer-group text-sm"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-base block tracking-tight text-white leading-none">QA & SQA Injenerligi</span>
+                        <span class="text-[10px] font-medium text-slate-500 tracking-wider uppercase">Tolıq sanlı enciklopediya</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full text-slate-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Standart: 2026/ISO
+                </span>
+                <div class="w-px h-6 bg-slate-800 hidden sm:block"></div>
+                <div class="flex gap-2 text-xs text-slate-400">
+                    <span class="p-1 px-2 bg-slate-900 rounded border border-slate-800" title="Moslashuvchan interfeys"><i class="fas fa-mobile-screen-button mr-1"></i> Mobil</span>
+                    <span class="p-1 px-2 bg-slate-900 rounded border border-slate-800" title="Kompyuterlar uchun optimal"><i class="fas fa-desktop mr-1"></i> Kompyuter</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 flex gap-8">
+        
+        <!-- SIDEBAR / NAVIGATION PANELS (Responsive for PC/Android/iOS) -->
+        <aside id="sidebar" class="mobile-sidebar fixed inset-y-0 left-0 w-[290px] bg-[#090d16] border-r border-slate-900 p-6 z-50 lg:z-30 lg:static lg:w-1/4 lg:p-0 lg:bg-transparent lg:border-none lg:block h-[calc(100vh-120px)] lg:sticky lg:top-24 overflow-y-auto custom-sidebar">
+            <div class="flex items-center justify-between mb-6 lg:hidden">
+                <span class="font-bold text-sm tracking-widest text-slate-400 uppercase">Mazmunı</span>
+                <button id="menu-close" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-900" aria-label="Menyuni yopish">
+                    <i class="fas fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="hidden lg:block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-4 px-3">Oqıw Modulları</p>
+            <nav class="space-y-1" id="sidebar-nav">
+                <!-- Navigation links will be dynamically populated -->
+            </nav>
+        </aside>
+
+        <!-- MAIN ARTICLE SPACE -->
+        <main class="w-full lg:w-3/4 space-y-12" id="content-area">
+            <!-- Dynamic content blocks will be dynamically populated -->
+        </main>
+    </div>
+
+    <!-- BACK TO TOP ACTION BUTTON -->
+    <button id="backToTop" class="fixed bottom-6 right-6 p-3.5 bg-blue-600 text-white rounded-xl shadow-xl opacity-0 pointer-events-none transition-all duration-300 hover:bg-blue-700 hover:-translate-y-1 z-40" aria-label="Yuqoriga qaytish">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- GLOBAL FOOTER -->
+    <footer class="border-t border-slate-900 bg-[#04060b] py-10 text-center text-xs text-slate-600">
+        <div class="max-w-[1600px] mx-auto px-4 space-y-3">
+            <p class="font-medium text-slate-500">Programmalıq támiynat injenerligi, QA hám sistemalı sapa menedjmenti Platforması</p>
+            <p>&copy; 2026 Raqamli tálim resursi. Barlıq platformalar (iOS, Android, Windows, macOS) ushın tolıq optimallastırılǵan.</p>
+        </div>
+    </footer>
+
+    <!-- LOGIC AND DATA ARCHITECTURE -->
+    <script>
+        const topicsData = [
+            {
+                id: "mod-sifat-usullari",
+                title: "1. Sapa támiyinlew usılları. Ónim hám Process sapası",
+                icon: "fa-cubes",
+                image: "https://images.unsplash.com/photo-1607799279861-4dd421887fb3?auto=format&fit=crop&w=1000&q=80",
+                intro: "Programmalıq támiynat injenerliginde jetiklikke erisiwdiń tiykarı - bul hár tárepleme sapanı qadaǵalaw sisteması.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed">Programmalıq támiynattıń sapasın támiyinlew (<strong>Software Quality Assurance - SQA</strong>) - bul kod jazıp bolınǵannan keyin qátelerdi izlew emes, al joybardı rejelestiriw basqıshınan baslap onı paydalanıwǵa tapsırıwǵa shekem hár bir qádem standartlar sheńberinde orınlanıwın kepilleytuǵın shólkemlestiriwshilik hám injenerlik ilajlar kompleksi bolıp tabıladı.</p>
+                    <p class="mb-5 text-justify leading-relaxed">Sapa filosofiyası óz ara tıgız baylanıslı bolgan eki iri bagdarga bólinedi:</p>
+                    
+                    <div class="grid md:grid-cols-2 gap-5 my-6">
+                        <div class="p-5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-blue-500/30 transition-colors">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400"><i class="fas fa-box"></i></span>
+                                <h4 class="font-bold text-white text-sm sm:text-base">Ónim sapası (Product Quality)</h4>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Tayarlangan sistemanıń paydalanıwshı hám biznes talaplarına qay dárejede sáykes keliwin sáwlelendiredi. Buģan oniń qáwipsizligi, tezligi, interfeys qolaylıǵı (UX/UI) hám de funkcional algoritmleriniń durıslıǵı kiredi.</p>
+                        </div>
+                        <div class="p-5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-indigo-500/30 transition-colors">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400"><i class="fas fa-code-branch"></i></span>
+                                <h4 class="font-bold text-white text-sm sm:text-base">Process sapası(Process Quality)</h4>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Programmanıń jaratılıwında qollanılatuǵın metodologiyalar hám ámeliyatlar dizbegi. Eger shólkemde CI/CD trubaları, Code Review mádeniyatı hám Scrum sıyaqlı beyimlesiwsheń sistemalar duris sazlangan bolsa, process sapası joqarı boladı.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "mod-qadaǵalaw basqıshı",
+                title: "2. Programmalıq támiynattıń sapasın qadaǵalaw basqıshı",
+                icon: "fa-list-check",
+                image: "https://images.unsplash.com/photo-1512486130939-2c4f79935e4f?auto=format&fit=crop&w=1000&q=80",
+                intro: "Sapa qadaǵalawi (Quality Control) - ónimniń hár bir komponenti ómirlik ciklinde qatań tekseriwden ótiwin ańlatadı.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed">Sapa qadaǵalawı (<strong>QC</strong>) procesi tikkeley ónimge qaratılǵan bolıp, onıń sapa kórsetkishlerin normativ talaplar menen salıstırıwdı óz ishine aladı. Bul basqish islep shigariw cikliniń hárbir noqatında tómendegi kóriniste ámelge asırıladı:</p>
+                    <ul class="space-y-4 my-4">
+                        <li class="flex items-start gap-3 bg-slate-900/40 p-3 rounded-lg border border-slate-800/60">
+                            <span class="text-emerald-400 font-mono text-xs mt-1 bg-emerald-500/10 px-1.5 py-0.5 rounded">01</span>
+                            <div>
+                                <strong class="text-white block text-sm sm:text-base">Kirisiw basqarıwı (Inbound Control):</strong>
+                                <span class="text-xs sm:text-sm text-slate-400">Sırttan alınatuģın tayar kitapxanalar, SDK hám API jalģanıwlarınıń qáwipsizligi hám de licenziyaları tekseriledi.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3 bg-slate-900/40 p-3 rounded-lg border border-slate-800/60">
+                            <span class="text-emerald-400 font-mono text-xs mt-1 bg-emerald-500/10 px-1.5 py-0.5 rounded">02</span>
+                            <div>
+                                <strong class="text-white block text-sm sm:text-base">Aǵımdaǵı operaciyalıq qadaǵalaw (In-Process Control):</strong>
+                                <span class="text-xs sm:text-sm text-slate-400">Programmistler kod jazıp atırǵan waqıtta statikalıq analiz quralları (mısalı, SonarQube) járdeminde sintaksislik hám strukturalıq qáteler avtomat túrde tutıladi.</span>
+                            </div>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                id: "mod-nátiyjelilik",
+                title: "3. Programmalıq támiynat nátiyjeliligi hám isenimliligi",
+                icon: "fa-gauge-high",
+                image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1000&q=80",
+                intro: "Joqarı ónimdarlıq hám úzliksiz islew qábileti programmanıń bazardaǵı básekige shıdamlılıǵın belgileydi.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed"><strong>Nátiyjelilik (Efficiency):</strong>Programmanıń berilgen waqıt hám júkleme sharayatında kompyuter yaki mobil telefon apparat resurslarınan (RAM, CPU, batareya quwatı, tarmaq trafigi) qanshelli únemli paydalanıw dárejesi.</p>
+                    <p class="mb-4 text-justify leading-relaxed"><strong>Isenimlilik:</strong> Sistemanıń belgilengen waqit dawamında, kútilmegen ayrıqsha jagdaylarda yaki paydalanıwshılar sanı keskin artıp ketkende de óz funkciyaların qátelersiz hám úzilislersiz orinlaw qábileti.</p>
+                    
+                    <div class="bg-blue-950/20 border-l-4 border-blue-500 p-4 rounded-r-xl my-4">
+                        <h5 class="text-blue-400 font-bold text-xs sm:text-sm uppercase tracking-wide mb-1">Áhmietli injenerlik metrikası: MTBF</h5>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Isenimlilik kóbinese<strong>MTBF</strong> (Mean Time Between Failures) kórsetkishi menen bahalanadı. Zamanagóy SaaS sistemalarında bul kórsetkish 99.9% yamasa onnan joqarı turaqlılıqtı talap etedi.</p>
+                    </div>
+                `
+            },
+            {
+                id: "mod-faktorlar",
+                title: "4. Programmalıq támiynat sapasına tásir etiwshi faktorlar",
+                icon: "fa-chart-pie",
+                image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80",
+                intro: "Sapalıq kórsetkishleri sistemanı hár qıylı prizmalardan bahalawǵa imkaniyat beretuǵın metrikalar jıynaǵı bolıp tabıladı.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed">Programma sıpatına ishki (kod sıpatı, arxitektura) hám sırtqı (islep shıǵıw múddeti, byudjet sheklewleri, jámááttiń texnikalıq qánigeligi) faktorlar tásir kórsetedi. Bul faktorlardı standartlastırıw maqsetinde arnawlı sapa kórsetkishleri qollanıladı:</p>
+                    
+                    <div class="overflow-x-auto my-6 rounded-xl border border-slate-800">
+                        <table class="w-full text-left text-xs sm:text-sm text-slate-300">
+                            <thead class="bg-slate-900 text-slate-400 uppercase text-[10px] sm:text-xs tracking-wider">
+                                <tr>
+                                    <th class="p-3 sm:p-4">Ko'rsatkich guruhi</th>
+                                    <th class="p-3 sm:p-4">Tavsifi</th>
+                                    <th class="p-3 sm:p-4">Qiymat mezoni</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60 bg-slate-950/40">
+                                <tr>
+                                    <td class="p-3 sm:p-4 font-semibold text-white">Korrektlik (Correctness)</td>
+                                    <td class="p-3 sm:p-4 text-slate-400">Sistemanıń texnikalıq tapsırmadaǵı funkciyalardı anıq hám durıs orınlawı.</td>
+                                    <td class="p-3 sm:p-4 font-mono text-emerald-400">100% sáykeslik</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 sm:p-4 font-semibold text-white">Beyimlesiwshilik</td>
+                                    <td class="p-3 sm:p-4 text-slate-400">Jana ózgerisler hám biznes talapların kodqa ańsat qosıw imkaniyatı.</td>
+                                    <td class="p-3 sm:p-4 font-mono text-blue-400">Minimal qarız</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                id: "mod-muǵdarlıq-bahalaw",
+                title: "5. Programmalıq támiynat sapasın muǵdarlıq bahalaw",
+                icon: "fa-arrow-trending-up",
+                image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80",
+                intro: "Abstraktlıqtan anıqlıqqa: kod sapasın matematikalıq hám statistikalıq metrikalar járdeminde sanlarda kórsetiw.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed">Sapanı subyektiv yemes, al obyektiv bahalaw ushın muǵdarlıq analiz usıllarınan paydalanıladi. Buǵan tómendegi fundamentallıq metrikalar kiredi:</p>
+                    <ul class="space-y-4 my-4">
+                        <li class="p-4 bg-slate-900/70 rounded-xl border border-slate-800">
+                            <code class="text-blue-400 font-mono text-xs block mb-1">Halstead Metrics</code>
+                            <span class="text-xs sm:text-sm text-slate-300">Kod quramındaǵı operatorlar hám operandlar sanına tiykarlanıp, programmanıń intellektual kólemin hám ogan sarplangan miynetti esaplaydı.</span>
+                        </li>
+                        <li class="p-4 bg-slate-900/70 rounded-xl border border-slate-800">
+                            <code class="text-emerald-400 font-mono text-xs block mb-1">Cyclomatic Complexity</code>
+                            <span class="text-xs sm:text-sm text-slate-300">Programmadaģı logikalıq tarmaqlanıwlar sanın aniqlaydı. Koefficient <span class="code-accent text-yellow-500 font-bold">&gt; 10</span> nan joqarı bolsa, kod júdá shielenisken esaplanadı.</span>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                id: "mod-sapa-kriteriyaları",
+                title: "6. Programmalıq támiynat ushın sapa kriteriyaları",
+                icon: "fa-bezier-curve",
+                image: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=1000&q=80",
+                intro: "ISO/IEC 25010 xalıqaralıq standartı tiykarındaǵı eń áhmiyetli sistemalı kriteriyalar analizi.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed">Sapa ólshemleri programmanıń arxitekturalıq turaqlılıǵın túsiniwge járdem beredi. Pútkil dúnyada tán alınǵan standart kriteriyalarǵa tómendegiler kiredi:</p>
+                    <div class="grid sm:grid-cols-2 gap-4 my-4">
+                        <div class="p-4 bg-slate-900/40 rounded-xl border border-slate-800/80">
+                            <span class="text-xs font-bold uppercase text-blue-400 block mb-1">Portativlik (Portability)</span>
+                            <span class="text-xs sm:text-sm text-slate-400">Programmanıń hár túrli operacion sistemalarda (iOS, Android, Linux) hesh qanday ózgerislersiz qıyınshılıqsız islewi.</span>
+                        </div>
+                        <div class="p-4 bg-slate-900/40 rounded-xl border border-slate-800/80">
+                            <span class="text-xs font-bold uppercase text-indigo-400 block mb-1">Baqlawshılıq (Maintainability)</span>
+                            <span class="text-xs sm:text-sm text-slate-400">Qátelerdi tez tabıw, kodtı dúzetiw hám sistemanı modifikaciyalawdıń ańsatlıǵı.</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "mod-standartlar",
+                title: "7. DT Islep shıǵıw Standartları. Sapa támiynatı standartları túrleri",
+                icon: "fa-passport",
+                image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80",
+                intro: "Sanaat standartları joybarlardı tártipke saladı hám global bazar talaplarına beyimlestiredi.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed">Programmalıq támiynat islep shıǵıwda standartlar jámááttiń tártipsiz islewin aldın aladı. Sapa sistemasında tómendegi xalıq aralıq standartlar jetekshi orındı iyeleydi:</p>
+                    <ul class="space-y-3 text-xs sm:text-sm text-slate-300">
+                        <li><strong class="text-white">ISO/IEC 12207:</strong>Programmanıń ómir cikli proceslerin belgilewshi bas arxitekturalıq hújjet.</li>
+                        <li><strong class="text-white">CMMI (Capability Maturity Model Integration):</strong> Shólkemniń programmalıq ónimlerdi islep shigiw boyinsha jetiklik modeli. Onda kárxanalar 1 den 5 ke shekemgi dárejede bahalanadı.</li>
+                    </ul>
+                `
+            },
+            {
+                id: "mod-sertifikatlaw",
+                title: "8.Programmalıq támiynattı sertifikatlaw",
+                icon: "fa-award",
+                image: "https://images.unsplash.com/photo-1589330694653-ded6df03f754?auto=format&fit=crop&w=1000&q=80",
+                intro: "Ǵárezsiz bahalaw sisteması arqalı ónimniń qáwipsizligi hám isenimliligin nızamlı tastıyıqlaw.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed"><strong>Sertifikatlaw</strong> — bul arnawlı wákillikli, ǵárezsiz auditorlıq shólkemler tárepinen baǵdarlamanıń oǵan qoyılǵan nızamlı talaplar, qáwipsizlik protokolları hám standartlarǵa muwapıqlıǵın tekseriw hám muwapıqlıq sertifikatın usınıw procesi bolıp esaplanadı.</p>
+                    <p class="text-justify leading-relaxed">Bul process mámleketlik áhmietke ie obektler, bank hám finans texnologiyaları jáne paydalanıwshılardıń sırlı maǵlıwmatları menen isleytuǵın programmalar ushın áhmietli kepillik hújjeti esaplanadı.</p>
+                `
+            },
+            {
+                id: "mod-boshqarish-kontseptsiyasi",
+                title: "9. Sifatni Boshqarish Kontseptsiyasi. Umumiy Sifat Boshqaruvi",
+                icon: "fa-diagram-project",
+                image: "https://images.unsplash.com/photo-1531538606174-0f90ff5dce83?auto=format&fit=crop&w=1000&q=80",
+                intro: "TQM modeli - sapa tek bir bólimniń emes, al kompaniyadaǵı hár bir xızmetkerdiń tiykarģı wazıypası.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed"><strong>Uliwma sapa basqarıwı (Total Quality Management - TQM) filosofiyası óndiristiń barlıq basqıshlarında sapanı birinshi oringa qoyadı. TQMniń programmalıq támiynat tarawındaǵı bas principleri:</p>
+                    <div class="grid sm:grid-cols-3 gap-4 my-4 text-center">
+                        <div class="p-4 bg-slate-900/50 rounded-xl border border-slate-800">
+                            <i class="fas fa-user-gear text-blue-400 text-lg mb-2"></i>
+                            <h6 class="text-xs font-bold text-white uppercase mb-1">Klientke baǵdarlanǵanlıq</h6>
+                        </div>
+                        <div class="p-4 bg-slate-900/50 rounded-xl border border-slate-800">
+                            <i class="fas fa-infinity text-emerald-400 text-lg mb-2"></i>
+                            <h6 class="text-xs font-bold text-white uppercase mb-1">Turaqlı jaqsılanıw</h6>
+                        </div>
+                        <div class="p-4 bg-slate-900/50 rounded-xl border border-slate-800">
+                            <i class="fas fa-users text-purple-400 text-lg mb-2"></i>
+                            <h6 class="text-xs font-bold text-white uppercase mb-1">Jámáátlik juwapkershilik</h6>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "mod-process-basqarıw",
+                title: "10. Óndiris procesiniń sapasın basqarıw. tastıyıqlaw",
+                icon: "fa-industry",
+                image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1000&q=80",
+                intro: "Óndiris qubırın avtomatlastırıw hám Validation (Tastıyıqlaw) basqıshlarınıń ornı.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed">Óndiris sapasın basqarıw zamanagóy injenerlikte <strong>CI/CD</strong> (Úzliksiz integraciya hám úzliksiz jetkerip beriw) qubırları arqalı avtomatlastırıladı. Programmist jana kod qosqanda, sistema oni avtomatikalıq tekseriwlerden ótkeredi.</p>
+                    <p class="text-justify leading-relaxed"><strong>Programmanı tastıyıqlaw (Validation):</strong> Bul process fundamentallıq bir sorawģa juwap beredi: <em>"Biz real paydalanıwshıģa kerekli bolgan duris ónimdi jarattıqpa?"</em></p>
+                `
+            },
+            {
+                id: "mod-texnikalıq-basqarıw",
+                title: "11. Programmalıq támiynattı texnikalıq sapa basqarıwı",
+                icon: "fa-gears",
+                image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1000&q=80",
+                intro: "Ámelge asırıw procesiniń basqarıw ózgeshelikleri hám texnikalıq qarızdı qadaǵalaw.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed">Texnikalıq sapa basqarıwı kod bazasınıń taza arxitektura qaģıydaları (misalı, Clean Architecture, SOLID principleri) tiykarında qáliplesiwin qadaǵalaydı. Bolmasa, joybarda <strong>Texnikalıq Qarız (Technical Debt) </strong> júzege keledi.</p>
+                    <blockquote class="border-l-4 border-amber-500 bg-amber-950/10 p-4 rounded-r-xl text-xs sm:text-sm text-slate-400 italic my-4">
+                        "Texnikalıq qarız - tezirek waqtınshalıq nátiyjege erisiw ushın búgin jazılǵan sapasız yamasa shataq kod. Onıń procenti erteń joybardı keńeytiwde qıyınshılıqlar menen tólenedi."
+                    </blockquote>
+                `
+            },
+            {
+                id: "mod-islep shıǵarıw-basqarıw",
+                title: "12. Programmalıq támiynattı islep shıǵıw procesin basqarıw",
+                icon: "fa-people-gear",
+                image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
+                intro: "Agile, Scrum hám Kanban metodologiyaları arqalı basqarıw nátiyjeliligin arttırıw.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed">Zamanagóy programmalıq ónimler kútilmegen ózgerislerge beyimlesken <strong>Agile</strong> metodologiyası hám <strong>Scrum</strong> frameworkine tiykarlanıp qurıladı. Islep shigiw procesi 1 hápteden 4 háptege shekem bolgan kishi iteratsiyalarga (Sprint) bólinedi.</p>
+                `
+            },
+            {
+                id: "mod-aq-qara qutı",
+                title: "13. Sınaw ushın shegaralıq analiz 'Qara qutı' hám 'Aq qutı' nı sınaw",
+                icon: "fa-magnifying-glass-chart",
+                image: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1000&q=80",
+                intro: "Programmanıń jumısın sınaw hám shegaralıq jaǵdaylardaǵı qáteliklerdi anıqlawdıń eki túrli jaqınlasıwı.",
+                body: `
+                    <div class="space-y-4">
+                        <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
+                            <h5 class="text-amber-400 font-bold mb-2 text-sm sm:text-base"><i class="fas fa-square mr-2"></i>Qara Quti (Black Box) hám Shegaralıq Mánisler</h5>
+                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed text-justify">Programmanıń ishki kodı hám dúzilisin uluwma bilmey, tek onıń kiriw hám shıǵıw maǵluwmatların tekseriw usılı. Shegaralıq tallawda kiriw diapazonınıń shetki noqatları tekseriledi.</p>
+                        </div>
+                        <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
+                            <h5 class="text-cyan-400 font-bold mb-2 text-sm sm:text-base"><i class="far fa-square mr-2"></i>Aq Quti (White Box)hám tastıyıqlawlar(Assertions)</h5>
+                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed text-justify">Kod arxitekturasin, logikalıq cikllerdi hám shárt operatorlarınıń barlıq jolların ishten tekseriw usılı. Kodtaǵı arnawlı Assertionlar kútilmegen logikalıq qátelerdi ashıp beredi.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "mod-rejelestiriw",
+                title: "14. Testlerdi rejelestiriw. Verifikaciya, Validaciya hám sistema testleri",
+                icon: "fa-calendar-check",
+                image: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=1000&q=80",
+                intro: "Sistemalı testlew strategiyasınıń basqarıw kriteriyaları.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed">Hár qanday professional testlew procesi <strong>Test Reje</strong> (Test Rejesi) hújjetin dúziwden baslanadı. Bul proceste eki áhmiyetli túsinikti ajıratıp alıw lazım:</p>
+                    <div class="grid md:grid-cols-2 gap-4 my-4">
+                        <div class="p-4 bg-slate-900/60 rounded-xl border border-slate-800">
+                            <span class="text-blue-400 font-bold block mb-1 text-xs uppercase">Verifikatsiya (Verification)</span>
+                            <span class="text-xs sm:text-sm text-slate-400">"Biz ónimdi duris joybarlastırıp atırmız ba?." Hújjetler hám specifikaciyalardıń sáykesligin tekseriw.</span>
+                        </div>
+                        <div class="p-4 bg-slate-900/60 rounded-xl border border-slate-800">
+                            <span class="text-purple-400 font-bold block mb-1 text-xs uppercase">Validatsiya (Validation)</span>
+                            <span class="text-xs sm:text-sm text-slate-400">"Biz duris ónimdi qurdik pe?." Tayar programmanıń paydalanıwshı talaplarına tolıq juwap beriwin anıqlaw.</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: "mod-avtomatlastırıw",
+                title: "15. Avtomatlastırılǵan Testlew hám Programmalıq támiynattı Testlew túrleri",
+                icon: "fa-robot",
+                image: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1000&q=80",
+                intro: "Insan aralasıwısız test skriptlerin iske túsiriw hám test piramidası tiykarları.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed"><strong>Avtomatlastırılǵan testlew</strong> - arnawlı jazılǵan skriptler járdeminde test scenariylerin insan qatnasıwısız, tez hám qayta-qayta iske túsiriw ámeliyatı. Bul ásirese jańalanıwlardan keyingi Regressiv testlewde áhmiyetli.</p>
+                    <div class="space-y-2 text-xs sm:text-sm">
+                        <p><strong class="text-white">Unit Testing:</strong> Eń kishi logikalıq bóleklerdi (funkciyalardı) óz aldına tekseriw.</p>
+                        <p><strong class="text-white">Integration Testing:</strong> Bólek jazılǵan modullerdiń óz-ara birgelikte durıs islewin sınaw.</p>
+                        <p><strong class="text-white">E2E Testing:</strong> Paydalanıwshı interfeysinen eń aqırģi serverge shekem bolgan tolıq shinjırdı tekseriw.</p>
+                    </div>
+                `
+            },
+            {
+                id: "mod-huqıqıy tártip",
+                title: "16. Sertifikatlastırıwdıń huqiqiy tártibi hám sapa modelleri.",
+                icon: "fa-scale-balanced",
+                image: "https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=1000&q=80",
+                intro: "Huqiqiy normalar sheńberinde islew hám kárxananıń texnologiyalıq potencialın rawajlandırıw.",
+                body: `
+                    <p class="mb-4 text-justify leading-relaxed">Sertifikaciyalawdıń huqıqıy hám tártipke salıwshı mazmunı hár bir mámlekettiń milliy nızamshılıǵı hám xalıqaralıq shártnamaları tiykarında júrgiziledi. Normativlik normalarǵa hám qáwipsizlik standartlarına juwap bermeytuģın programmalıq ónimlerdi kommerciyalıq maqsetlerde tarqatıw shekleniwi múmkin.</p>
+                `
+            }
+        ];
+
+        const sidebarNav = document.getElementById('sidebar-nav');
+        const contentArea = document.getElementById('content-area');
+        const menuToggle = document.getElementById('menu-toggle');
+        const menuClose = document.getElementById('menu-close');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const backToTop = document.getElementById('backToTop');
+
+        // Dynamic Generation with Premium Micro-Layouts
+        topicsData.forEach((topic, idx) => {
+            // Generate Sidebar Items
+            const navItem = document.createElement('a');
+            navItem.href = `#${topic.id}`;
+            navItem.className = `flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-900/60 transition-all text-xs sm:text-sm font-medium border-left-4 border-transparent ${idx === 0 ? 'active-nav' : ''}`;
+            navItem.innerHTML = `<i class="fas ${topic.icon} w-4 text-center"></i> <span class="truncate">${topic.title.split('. ')[1]}</span>`;
+            
+            // Sidebar item click with mobile drawer close behavior
+            navItem.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeMobileSidebar();
+                
+                // Active nav rendering
+                document.querySelectorAll('#sidebar-nav a').forEach(el => el.classList.remove('active-nav'));
+                navItem.classList.add('active-nav');
+                
+                const targetSection = document.getElementById(topic.id);
+                if (targetSection) {
+                    targetSection.scrollIntoView({ behavior: 'smooth' });
+                    // Explicitly trigger click animation highlight effect
+                    targetSection.classList.remove('visible');
+                    setTimeout(() => {
+                        targetSection.classList.add('visible');
+                    }, 50);
+                }
+            });
+            sidebarNav.appendChild(navItem);
+
+            // Generate Content Card Blocks
+            const sectionNode = document.createElement('section');
+            sectionNode.id = topic.id;
+            sectionNode.className = "glass-card rounded-2xl p-4 sm:p-6 lg:p-8 shadow-xl reveal-node scroll-mt-24";
+            sectionNode.innerHTML = `
+                <div class="relative h-40 sm:h-52 lg:h-64 rounded-xl overflow-hidden mb-6 group">
+                    <img src="${topic.image}" alt="${topic.title}" class="w-full h-full object-cover filter brightness-[0.65] transition-transform duration-700 group-hover:scale-105" loading="lazy">
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#060911] via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-4 right-4 flex items-center gap-3">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center text-xs sm:text-sm shadow-lg shadow-blue-500/20">
+                            <i class="fas ${topic.icon}"></i>
+                        </div>
+                        <h2 class="text-sm sm:text-lg lg:text-xl font-bold text-white tracking-tight drop-shadow-md pr-2">${topic.title}</h2>
+                    </div>
+                </div>
+                <p class="text-xs sm:text-sm text-blue-400 font-medium mb-4 italic border-l-2 border-blue-500/40 pl-3">${topic.intro}</p>
+                <div class="text-slate-300 text-xs sm:text-sm leading-relaxed space-y-3">
+                    ${topic.body}
+                </div>
+            `;
+            contentArea.appendChild(sectionNode);
+        });
+
+        // Responsive Sidebar Drawer Controls
+        function openMobileSidebar() {
+            sidebar.classList.add('open');
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                overlay.classList.add('opacity-100');
+            }, 10);
+        }
+
+        function closeMobileSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('opacity-100');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 300);
+        }
+
+        menuToggle.addEventListener('click', openMobileSidebar);
+        menuClose.addEventListener('click', closeMobileSidebar);
+        overlay.addEventListener('click', closeMobileSidebar);
+
+        // Intersection Observer for Premium Scroll/Click Reveal Animations
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.12
+        };
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    // Sync Sidebar Menu Highlight during natural scroll
+                    const id = entry.target.getAttribute('id');
+                    document.querySelectorAll('#sidebar-nav a').forEach(link => {
+                        if (link.getAttribute('href') === `#${id}`) {
+                            link.classList.add('active-nav');
+                        } else {
+                            link.classList.remove('active-nav');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-node').forEach(node => {
+            revealObserver.observe(node);
+        });
+
+        // Scroll and Global UI Elements Logic
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 400) {
+                backToTop.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                backToTop.classList.add('opacity-0', 'pointer-events-none');
+            }
+        });
+
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
